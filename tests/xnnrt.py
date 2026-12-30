@@ -15,6 +15,7 @@ from convert import Converter, obj
 
 
 def fixture():
+    """y = x0 - x1 with INT8 activations and unit scales."""
     # Build with the same serializer without requiring the source checkpoint.
     c = Converter.__new__(Converter)
     c.model = obj(
@@ -25,10 +26,30 @@ def fixture():
         signatureDefs=[],
         subgraphs=[],
     )
-    c.codes, c.buffers, c.gain = {}, {}, {}
+    c.codes, c.buffers = {}, {}
     c.start("test")
-    x = c.tensor("input", 2, 1.0)
-    y = c.conv("output", x, np.array([[1.0, -1.0]], "f"), np.array([0.0], "f"), 1.0)
+
+    def tensor(name, shape, dtype, data=None):
+        q = obj(
+            fb.QuantizationParametersT,
+            scale=np.ones(1, "<f4"),
+            zeroPoint=np.zeros(1, "<i8"),
+        )
+        buffer = 0 if data is None else c.buffer(data.tobytes())
+        i = c.add(name, np.array(shape, "<i4"), dtype, buffer)
+        c.g.tensors[i].quantization = q
+        return i
+
+    x = tensor("input", [1, 1, 1, 2], fb.TensorType.INT8)
+    w = tensor("w", [1, 1, 1, 2], fb.TensorType.INT8, np.array([1, -1], "i1"))
+    b = tensor("b", [1], fb.TensorType.INT32, np.zeros(1, "<i4"))
+    y = tensor("output", [1, 1, 1, 1], fb.TensorType.INT8)
+    opts = obj(
+        fb.Conv2DOptionsT, strideH=1, strideW=1, dilationHFactor=1, dilationWFactor=1
+    )
+    kind = fb.BuiltinOptions.Conv2DOptions
+    c.op("CONV_2D", [x, w, b], y, builtinOptionsType=kind, builtinOptions=opts)
+    c.model.operatorCodes[0].version = 3  # per-channel INT8
     c.finish({"input": x}, {"output": y})
     builder = flatbuffers.Builder(2048)
     builder.Finish(c.model.Pack(builder), file_identifier=b"TFL3")

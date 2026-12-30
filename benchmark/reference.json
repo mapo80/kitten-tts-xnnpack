@@ -1,66 +1,114 @@
 {
-  "8-francesca": {
-    "wav": "ce5796808bfffbca38b9a5d676d4a5376fec049929c6a45690511df326a9bd11",
-    "native": "ffa0e85751577fadc451b29dabf5bfc8f76dd078054326a59926b8bdecca904c"
-  },
-  "8-alessandro": {
-    "wav": "4c5bf02a896f4b3018a3b7aabd17eabecc7e9384598f48481b31a0f0c1103fb6",
-    "native": "40b12d97104527510b3da18697efe5a38eac6b892fb2fdefa15c41138ee73cc5"
-  },
-  "8-giorgio": {
-    "wav": "ffacdfcb19cf9a36672dfbf0825327af6d0e412b5b2898a314ee053a4de4b6f0",
-    "native": "6a07a599706c987111c43c1abad456ac660b0e2cba84baef1581f3e85fca4c38"
-  },
-  "8-davide": {
-    "wav": "af2f89d50c811af269c9231f2e28fcebb0e950b2ea0caef114296185599b5acf",
-    "native": "972035e917aa58ce5e43efcb28e6ffab5500232b7a8c9135fdc78da46f2e7ab3"
-  },
-  "9-francesca": {
-    "wav": "6ddb8049943184cafe3aff87dbb0f7bf543627eaf4a501ad211c6dd6379a8081",
-    "native": "5a0916e5a918d9cf62b5c18f6ea71d498391ff7cb794554f3b72075b7a09af82"
-  },
-  "9-alessandro": {
-    "wav": "f5271fc48ec90bf4c6133e3db58bcbc4494718a831a0c504adfbe17e59fa8d39",
-    "native": "8c10cb86207c98dfd61b5f9ffeb9fcc18fbe8c061f73f73eb9025ff780d9d4dd"
-  },
-  "9-giorgio": {
-    "wav": "0b57be851a7367f938a7030f6deab8858424c183168f4440503a02ae0b794519",
-    "native": "243d34cb446be7a9e715113058931b6ed441fa5bf49a34f31ea5087262152a52"
-  },
-  "9-davide": {
-    "wav": "a71e4f57b9f64737e0919ee9cca4c5d76e8f430bafd79e1a9361293779b44180",
-    "native": "4f847cd72875a7570159aa6d96626c88c7c609aa75f0f5d42ef9f66239e085df"
-  },
-  "10-francesca": {
-    "wav": "28f7b8c3c5792a7957a8c39a03b185bbe816016ff4bf4e86bf4351ee981b914e",
-    "native": "fae1e26950e0ad4794ff9fde56c4da21f35278ada071707ce43fa60995caba5a"
-  },
-  "10-alessandro": {
-    "wav": "73c185df4526bd8b5f5555a4317cd97bc86fa61bbf2bd5fc04a2da1aaec5262b",
-    "native": "d9ebb03cacf57631e3665c3f117be2996d489bbe66c48ca9fdbd4623b9a595c6"
-  },
-  "10-giorgio": {
-    "wav": "118dd82970d301e0be57d1cd81f8f0bcfdd81dcdad4c97cb94d908b3e49d3fe7",
-    "native": "901c8916c52cc5927d2c416f60661048a4344f1b359feb541959186008a49da2"
-  },
-  "10-davide": {
-    "wav": "4c570ff3f17fa0b09b00655b7f4b7df487def0a7021719793ac9e22dd353effd",
-    "native": "32d371140a7e6a3a8dacb266b5dd64bdb79fc1f534c68bf2270465be73c3d1ba"
-  },
-  "11-francesca": {
-    "wav": "b68e1fc72819250e971941ffbe2eb78f0078e71170950e0a911708fc1c72ef63",
-    "native": "a781e967095cde8b558fed91b8be71a4c08d67b1e6a78ffaf44f63dcd1a37858"
-  },
-  "11-alessandro": {
-    "wav": "385d79ff1ca0957882430be3d1241eb57a1eeb3b8ee7cdcffc03eb2659b3fa10",
-    "native": "f16ad9c496facc30cc5d3429174cd8d9b2b416abae99e7752afd7c31cd9ffbb6"
-  },
-  "11-giorgio": {
-    "wav": "c522de09da6f4060782431cda0dcda6f4ed91d57fe1fc3e4a52bcd420636b42b",
-    "native": "26d681e9b4b501ba39ae9788a0c759435cecf56e1d45b90ffa535b2606e10dd2"
-  },
-  "11-davide": {
-    "wav": "60dc634b3ebe4a30696568f8800b91a4cd2aecc2061884e755539c27f79bcdbf",
-    "native": "0539b19d6986ed31232a5d5fca236a0fc1d98c002d7ae568697e33331d463c00"
+ "8-francesca": {
+  "text": "Benvenuti, che piacere avervi qui!",
+  "wav": {
+   "simd": "2186afdc4d62ac17effed6cf50270f72b283028b4b5d8d3c2928e85495de45a5",
+   "relaxed": "4dd060bc7173c26a7ca59c0ae21a08b7a61ebbc4bad3c9b49e5affaedfc921e9"
   }
+ },
+ "8-alessandro": {
+  "text": "Benvenuti, che piacere avervi qui!",
+  "wav": {
+   "simd": "4f0cd787bd8ffcff8dc2389d7129bcda6cc977f8ba057d2c1277c60af605c8b1",
+   "relaxed": "f5b882e4e3b21eb2d4ee811e3c4a9740dcafd2456a546a26a02ad12b30bbbcbf"
+  }
+ },
+ "8-giorgio": {
+  "text": "Benvenuti, che piacere avervi qui!",
+  "wav": {
+   "simd": "2e7308a73697b39499ca8fbdbc7e1973dff8b6d5f94dc7b92c1c3cec0c4c608c",
+   "relaxed": "d5e301adfda8c8738e9cbd0302b26853bcd0c438d95a961cf27ae2d466a12c56"
+  }
+ },
+ "8-davide": {
+  "text": "Benvenuti, che piacere avervi qui!",
+  "wav": {
+   "simd": "28500fe022daac4ba3a3f2fb4cc8ea07264129b2f96320ff7a77dc893c1f4771",
+   "relaxed": "3ae614984bd2c9ae399706800c6be0e6a3e5f3f2189209ff7a5015116d97c1e8"
+  }
+ },
+ "9-francesca": {
+  "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+  "wav": {
+   "simd": "76ef4c4335d198e223b0a366210f8900f4a895389e84686e5aed7f9153a59d93",
+   "relaxed": "8af48154d5a1e97c2eb6e5971a8ea4206044eb65caca1a79a80c1841c872eb40"
+  }
+ },
+ "9-alessandro": {
+  "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+  "wav": {
+   "simd": "00c5855b9709962b291eccd5e166a01b3c3f1c7087f344ad43a372bbbc64bf5f",
+   "relaxed": "0dda07f1c6fdf7fe9a702c9363808e7e1f0afa99caec515a5fa73ccc39937e41"
+  }
+ },
+ "9-giorgio": {
+  "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+  "wav": {
+   "simd": "788e85e94c6429d8ef28a00acfc08635aee1346dc0e7f65b80cdd3a36b887837",
+   "relaxed": "63ada4c728cae68450fb02c6945c02ea6a6add72ee406e05de39adacf1eb8441"
+  }
+ },
+ "9-davide": {
+  "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+  "wav": {
+   "simd": "9735473bc69077b6f74d1935f13525b97e1e4ca9d595769ef426676cbc3beea3",
+   "relaxed": "9edae7a5a8071b7c342bedb47a0a6987e37c548d805149ef43b64835e47f2a3d"
+  }
+ },
+ "10-francesca": {
+  "text": "Il treno delle 17:45 parte dal binario tre.",
+  "wav": {
+   "simd": "781fb9fec173443bd4ce1ab2e2ec082f7773e0ee4099882ad2aeaa36b70863c3",
+   "relaxed": "d488f6b485d23bfd1619573efa67329d5d099445bbad9e7f206652d41f5a6813"
+  }
+ },
+ "10-alessandro": {
+  "text": "Il treno delle 17:45 parte dal binario tre.",
+  "wav": {
+   "simd": "a7a59e8b12f19975dc6a43ba1c493b4164ef78174601a0643ecafece5f802db6",
+   "relaxed": "2d91fc56ad7629f502e9b18a37b2a61800f90f7c7833cd9688710fab8006d67e"
+  }
+ },
+ "10-giorgio": {
+  "text": "Il treno delle 17:45 parte dal binario tre.",
+  "wav": {
+   "simd": "c8c3197df29950b04b1c7e6460f627bb859ccc23fbcb7cf3e851a250558609d3",
+   "relaxed": "102398637f532a1d3afa70a45380582d40ee94b8946a8ffd357170b6511fcd65"
+  }
+ },
+ "10-davide": {
+  "text": "Il treno delle 17:45 parte dal binario tre.",
+  "wav": {
+   "simd": "ab7d674e7b04b2c07d40065d3758f55abc6cc46783bf6b22ee6711d6e5d4a9f7",
+   "relaxed": "edb9f4bc9e1f3aa787cc9826f3f749739125091309e0e31cf594d230e0fe3078"
+  }
+ },
+ "11-francesca": {
+  "text": "Ciao!",
+  "wav": {
+   "simd": "2777bec13d8173619631659bac80af49bb67dc365be341b0b1d47004194598a9",
+   "relaxed": "8777a123524228e5c74c8486355c22877d59c9dda71a9094dfd5535ab48b134b"
+  }
+ },
+ "11-alessandro": {
+  "text": "Ciao!",
+  "wav": {
+   "simd": "ad632ebcc14b5aabfb73809f1bd9578e19dbfe9401ed87d7fb48c5f94af5637e",
+   "relaxed": "d104d80f582512793cca2bf03bee843dc20ab43a6b80f6337052d3cd1602a3bd"
+  }
+ },
+ "11-giorgio": {
+  "text": "Ciao!",
+  "wav": {
+   "simd": "7938e43fd2e67ee02f4f456561b2b5c0ed3a111002b7c562c4bc5f0944c8b08e",
+   "relaxed": "0e12b983376f346ca6199e2b472f569236abf3176f820478e3fda89d4b9770e3"
+  }
+ },
+ "11-davide": {
+  "text": "Ciao!",
+  "wav": {
+   "simd": "e519b99211534515f4e7319b40dcbefd68bf78112d1e886a92780a6c72b236f2",
+   "relaxed": "370407cc1511ae60d9598937423a196aa3e4f35d0465e0cd0f187dc4ffcd7609"
+  }
+ }
 }

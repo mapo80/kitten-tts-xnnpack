@@ -1,20 +1,19 @@
-INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-encoder XNNPACK nodes=86 partitions=54 integer custom=91
-decoder XNNPACK nodes=135 partitions=34 integer custom=114
-load_ms=41.4312
-10-alessandro 0 193 54.7691 226.917
-10-davide 0 201 53.1277 236.017
-10-francesca 0 192 53.0884 221.092
-10-giorgio 0 196 53.4243 230.714
-11-alessandro 0 64 9.0745 67.4199
-11-davide 0 64 5.52483 59.9892
-11-francesca 0 64 5.48238 60.4381
-11-giorgio 0 65 5.94346 63.3653
-8-alessandro 0 131 27.2408 142.394
-8-davide 0 136 27.194 145.756
-8-francesca 0 129 26.9545 139.035
-8-giorgio 0 132 27.2272 140.567
-9-alessandro 0 182 45.262 208.393
-9-davide 0 191 43.931 221.429
-9-francesca 0 180 46.1848 217.296
-9-giorgio 0 183 43.9249 205.187
+encoder XNNPACK nodes=86 partitions=54 custom=91
+decoder XNNPACK nodes=135 partitions=34 custom=114
+load_ms=268.146
+10-alessandro 0 193 233.804 640.806
+10-davide 0 202 246.971 690.155
+10-francesca 0 198 211.971 646.832
+10-giorgio 0 199 260.173 1067.85
+11-alessandro 0 65 51.1428 266.277
+11-davide 0 65 34.8136 225.092
+11-francesca 0 64 32.4146 179.426
+11-giorgio 0 66 33.5133 169.025
+8-alessandro 0 128 136.377 450.761
+8-davide 0 135 127.948 498.769
+8-francesca 0 128 131.387 423.302
+8-giorgio 0 131 134.736 499.4
+9-alessandro 0 186 232.498 772.538
+9-davide 0 195 240.045 909.402
+9-francesca 0 187 336.365 888.256
+9-giorgio 0 189 246.253 945.966

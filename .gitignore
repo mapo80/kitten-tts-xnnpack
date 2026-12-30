@@ -6,6 +6,7 @@ build/
 dist/
 models/
 release/
+release-*/
 *.npz
 *.wav
 *.tflite

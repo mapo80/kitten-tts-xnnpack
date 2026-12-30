@@ -1,8 +1,8 @@
 {
   "name": "kitten-tts-xnnpack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Italian KittenTTS Nano inference with integer TFLite and XNNPACK SIMD",
+  "description": "Italian KittenTTS Nano inference with compact TFLite weights and float XNNPACK SIMD",
   "type": "module",
   "bin": { "kitten-tts": "bin/kitten.mjs" },
   "engines": { "node": ">=22" },

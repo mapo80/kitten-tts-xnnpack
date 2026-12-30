@@ -1,96 +1,235 @@
 # KittenTTS Nano on XNNPACK
 
-Generate Italian speech offline at 24 kHz with Node.js and WebAssembly SIMD. The four voices are **Francesca**, **Alessandro**, **Giorgio** and **Davide**. The model and voices ship as a separate release download.
+Italian speech synthesis that runs offline in the browser and in Node.js, at 24 kHz, with four voices: **Francesca**, **Alessandro**, **Giorgio** and **Davide**. One TFLite file, one small WebAssembly module, no server.
 
-On a Galaxy Tab S8, the complete browser speech package shrank from **34.27 MB to 17.51 MB**. Warm synthesis took **0.325 seconds per second of audio**. See the [device benchmark](#galaxy-tab-s8-benchmark) for individual timings, file sizes and quality limitations.
+**Version 0.2.0 fixes the audio and improves everything else.** Version 0.1.0 was hoarse, noisy and out of tune. The new version measures almost the same as the original ONNX model. Compared with v0.1.0 it is also faster, uses about 60% less memory and downloads 29% less.
 
-[Listen to the four voices side by side (WAV, 27 s)](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.1.0/kitten-onnx-vs-tflite.wav) or [download the offline player](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.1.0/listen.html) to switch between individual clips. Francesca, Alessandro, Giorgio and Davide each say “Benvenuti, che piacere avervi qui!” in that order. Each pair starts with the deployed ONNX version followed by TFLite INT8. The 24 kHz samples come from the first warm pass on the tablet. Only the pauses between clips were added.
+| | Original ONNX | v0.1.0 | **v0.2.0** |
+| --- | ---: | ---: | ---: |
+| Similarity to ONNX (PESQ, 4.64 means identical) | 4.64 | 1.37 | **4.56** |
+| Pitch error, typical | – | 67 cents | **0.9 cents** |
+| Voiced speech more than a semitone off | – | 34% | **0.6%** |
+| Whistle at 9.6 kHz, above its surroundings | 2.1 dB | 22.4 dB | **2.1 dB** |
+| Noise at 6–11.5 kHz in voiced speech | -42.9 dB | -32.0 dB | **-42.9 dB** |
+| Clips with the exact ONNX timing | – | 3 of 56 | **56 of 56** |
+| Model file | 17.36 MB | 17.19 MB | **12.02 MB** |
+| WebAssembly runtime | 14,849 KB | 110 KB | **71 KB** |
+| WebAssembly memory, 8-second sentence | not measured | 105 MB | **41 MB** |
+| Browser package, all files | 34.27 MB | 17.51 MB | **12.47 MB** |
+| Compute time per second of speech, Galaxy Tab S8 | 0.78 s | 0.53 s | **0.30 s** |
+
+The audio rows are means over 56 clips: 14 sentences in four voices. See how [audio](#audio-quality) and [speed](#speed) were measured.
+
+![Spectrograms of one sentence in the four voices, for ONNX, v0.1.0 and v0.2.0](docs/spectrograms.png)
+
+*One sentence in the four voices. In the middle column, the haze over the speech is the noise of v0.1.0 and the horizontal line at 9.6 kHz is its whistle. Both are gone on the right.*
+
+**Listen to before and after:** [four voices in one WAV](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.2.0/four-voices.wav) or the [offline player](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.2.0/listen.html) with 12 clips per version. Each voice plays ONNX first, then v0.1.0, then v0.2.0. Single voices: [Francesca](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.2.0/francesca.wav), [Alessandro](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.2.0/alessandro.wav), [Giorgio](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.2.0/giorgio.wav), [Davide](https://github.com/mapo80/kitten-tts-xnnpack/releases/download/v0.2.0/davide.wav).
 
 ## Generate a WAV
 
-Use Node.js 22 or later. Download `kitten-runtime.zip`, `kitten-it-int8.zip` and `SHA256SUMS` from the same [GitHub release](https://github.com/mapo80/kitten-tts-xnnpack/releases/latest) into an empty directory. Verify the downloads and extract both archives there.
+Use Node.js 22 or later. Download `kitten-runtime.zip`, `kitten-it.zip` and `SHA256SUMS` from the same [release](https://github.com/mapo80/kitten-tts-xnnpack/releases/latest) into an empty directory, then:
 
 ```sh
 grep '  kitten-' SHA256SUMS | shasum -a 256 -c -
 unzip kitten-runtime.zip
-unzip kitten-it-int8.zip
+unzip kitten-it.zip
 node bin/kitten.mjs --voice francesca --text "Buongiorno, come stai?" --output hello.wav
 ```
 
-The runtime has no npm dependencies. It writes mono PCM16, refuses to overwrite an existing file and prints initialization time, synthesis time and real-time factor. The default profile is `francesca`. Use lowercase voice names. Pass `--model-dir` to change the default `models/` directory.
+There are no npm dependencies. The command writes mono PCM16, refuses to overwrite a file and prints its timings. Voice names are lowercase and the default is `francesca`. `--model-dir` changes the default `models/` directory.
 
-The CLI normalizes Italian numbers, dates and currency, converts text to phonemes and splits long inputs at spaces when possible. Each segment has at most 150 phonetic symbols plus three boundary tokens. The conversion fixes the upstream speed input at 1.06. Long passages are synthesized in segments with independent gain and fades.
+The CLI normalizes Italian numbers, dates and currency, converts text to phonemes and splits long inputs at spaces when possible. A segment holds at most 150 phonetic symbols. Segments are synthesized separately, each with its own gain and fades. The speaking speed is fixed at 1.06.
+
+## What was wrong in v0.1.0
+
+The upstream weights were already 8-bit integers, so 8-bit weights were not the problem. v0.1.0 also forced the activations, the vocoder and the waveform into 8 bits, and it contained three plain bugs.
+
+To locate the damage, one stage at a time ran in the released INT8 engine while everything else stayed in ONNX, with the same durations and the same noise. The last four rows reproduce a single defect inside ONNX.
+
+| Isolated part | PESQ | What it did to the voice |
+| --- | ---: | --- |
+| Encoder with 8-bit activations | 1.93 | Degraded text and prosody features |
+| Generator with 8-bit activations | 2.12 | Hoarseness, harmonics-to-noise ratio down 2.8 dB |
+| Spectral output, inverse STFT and waveform in 8 bits | 2.30 | Broadband noise |
+| **Bug:** log magnitude capped at 2, real values reach 3.3 | 3.85 | Loud vowels and attacks flattened |
+| **Bug:** scale taken from graph node 1980 instead of 1981 | 4.15 | Pitch and energy features clipped at 1.9 instead of 14.2 |
+| **Bug:** two noise convolutions saturated | 4.32 | Lost detail |
+| Inverse STFT basis rounded to 8 bits | 4.42 | Constant whistle at 9.6 kHz |
+
+Each value is the mean of the four voices on one sentence. The data is in [diagnosis.json](benchmark/diagnosis.json).
+
+## How v0.2.0 fixes it
+
+- **Float activations, integer weights.** Everything computed while speaking is float32. The stored weights stay integers of at most 8 bits, also in memory.
+- **An exact vocoder.** Excitation phase, STFT, Snake activations, inverse STFT and waveform are computed in float. The fixed-point kernels, lookup tables, gain equalization and activation calibration of v0.1.0 were deleted.
+- **A smaller file.** Layers that do not affect pitch and timing use coarser integer steps, with the rounding chosen to cancel errors at the output of each filter. All integers are then packed with lossless entropy coding (rANS) and unpacked once while loading, in about 27 ms on an M2 Pro.
+- **16-bit voice profiles.** The 8-bit profiles alone changed the timing of 7 clips out of 48 and lowered PESQ to 3.91. The new ones measure 4.64 and take 80 KB per voice.
+
+### Why it is faster and lighter
+
+- **Half the multiplications in the vocoder.** Convolutions use Toom-Cook transforms, the one-dimensional relative of Winograd convolution. The result is the same up to float rounding, about 128 dB down.
+- **XNNPACK where the time goes.** All 221 convolutions and linear layers multiply matrices with XNNPACK GEMM microkernels, generated by its own tool in a [shape chosen for this model](runtime/kitten/xnnpack/README.md). A small dedicated executor replaces XNNPACK's operator layer, which would keep every weight in memory as float32.
+- **Two builds, one download.** Browsers with relaxed SIMD load a variant with fused multiply-add. The others load the plain SIMD build. [engine.mjs](lib/engine.mjs) chooses.
+- **Weights expanded only when needed.** Each small panel of 8-bit weights becomes float just before it is multiplied.
+- **Planned memory.** Activations share one arena, the weights are unpacked over the model file itself, and the heap grows only by what is needed.
+
+### Where the bits go
+
+Pitch and timing are fragile: small errors in the language encoder add up through twelve passes. That part keeps the upstream integers exactly. The text encoder, the energy branch, the decoder and the generator tolerate much coarser steps.
+
+| Storage tried | Model file | PESQ, mean / worst | Pitch error | Clips with changed timing |
+| --- | ---: | ---: | ---: | ---: |
+| Upstream integers, lossless packing | 15.31 MB | 4.64 / 4.60 | 0.1 cents | 0 of 56 |
+| **Released: exact prosody, coarser elsewhere** | **12.02 MB** | **4.56 / 4.33** | **0.9 cents** | **0 of 56** |
+| 4 bits outside the language encoder | 12.29 MB | 3.84 / 3.12 | 5.4 cents | 14 of 56 |
+| Coarser prosody too | 10.75 MB | 3.93 / 3.10 | 4.5 cents | 11 of 56 |
+
+Four bits everywhere was worse: the language encoder alone then shifts the pitch by about 40 cents. The last two rows are probably milder than their PESQ suggests, because PESQ reacts strongly to the phase drift caused by a few cents of pitch difference.
+
+## Audio quality
+
+| Mean of 56 clips | ONNX | ONNX, other random noise | v0.1.0 | **v0.2.0** |
+| --- | ---: | ---: | ---: | ---: |
+| PESQ, 4.64 is identical | 4.64 | 4.59 | 1.37 | **4.56** |
+| STOI, 1 is identical | 1.000 | 1.000 | 0.864 | **0.999** |
+| Harmonics-to-noise ratio, dB | 11.1 | 11.1 | 7.9 | **11.0** |
+| Noise at 6–11.5 kHz in voiced speech, dB | -42.9 | -42.9 | -32.0 | **-42.9** |
+| Tone at 4.8 kHz above neighbours, dB | 0.4 | 0.5 | 8.4 | **0.4** |
+| Tone at 9.6 kHz above neighbours, dB | 2.1 | 2.0 | 22.4 | **2.1** |
+| Median pitch error per clip, cents | 0.0 | 0.6 | 67.3 | **0.9** |
+| Voiced frames off by over 100 cents, % | 0.0 | 0.4 | 33.7 | **0.6** |
+| Word start difference, ms | 0.0 | 0.0 | 42.5 | **0.0** |
+| Utterance length difference, ms | 0.0 | 0.0 | 67.4 | **0.0** |
+| Worst clip, PESQ | 4.64 | 4.53 | 1.22 | **4.33** |
+
+The model excites unvoiced sounds with random noise, so ONNX never produces the same samples twice. The second column compares ONNX with itself under another noise sequence. It is the realistic ceiling, and v0.2.0 is close to it.
+
+- **Sentences.** Four were held out from the start and ten were added for this test. Every clip is in [quality.json](benchmark/quality.json).
+- **Reference.** The upstream ONNX file in ONNX Runtime with graph optimizations off. The default level replaces three matrix products with approximations and shifts the pitch slightly.
+- **PESQ, STOI and pitch** use the token durations of the system under test in the reference, so that frames line up. Timing and noise measurements use free-running output.
+- **Intelligibility.** Whisper transcribes all versions almost perfectly, including the damaged one, so it says nothing about quality here.
+
+These are measurements, not a formal listening test. Use the player to judge by ear.
+
+## Speed
+
+The browser package ran in a fresh worker with one inference thread while a 3D avatar rendered. The order was ONNX, v0.1.0, v0.2.0, then the reverse. After one warm-up, each pass synthesized the same 16 sentence and voice pairs. ONNX is the earlier browser deployment on ONNX Runtime Web. Chrome used the relaxed SIMD build.
+
+**Galaxy Tab S8, Chrome 159:** 45% less time than v0.1.0 and 62% less time than ONNX.
+
+| | ONNX | v0.1.0 | **v0.2.0** |
+| --- | ---: | ---: | ---: |
+| Compute time per second of speech, s | 0.777 | 0.534 | **0.296** |
+| Mean time per sentence, ms | 2,394 | 1,630 | **912** |
+| 95th percentile, ms | 3,490 | 2,346 | **1,324** |
+| Engine start, ms | 2,755 | 859 | **799** |
+| Start plus first sentence, ms | 5,154 | 2,403 | **1,684** |
+| Avatar frames per second meanwhile | 60 | 60 | **60** |
+
+On the tablet, the plain SIMD build for browsers without relaxed SIMD took 33% less time than v0.1.0 in a separate run. Android limited the fast cores to about 1.4 of 3.0 GHz during these runs. That affects all engines alike, so compare the columns and not these times with the ones published for v0.1.0.
+
+Chrome on an Apple M2 Pro showed a similar gain, but that computer was too busy for figures worth publishing. All requests are in [tablet.json](benchmark/tablet.json).
+
+## Memory
+
+WebAssembly heap in a fresh Node.js process, after loading and after each sentence. The heap never shrinks, so these are peaks.
+
+| MB | v0.1.0 | **v0.2.0** |
+| --- | ---: | ---: |
+| After loading | 51 | **18** |
+| 1-second sentence | 61 | **22** |
+| 4-second sentence | 73 | **32** |
+| 8-second sentence | 105 | **41** |
+
+## Download size
+
+| MB | ONNX | v0.1.0 | **v0.2.0** | v0.2.0, gzip |
+| --- | ---: | ---: | ---: | ---: |
+| WebAssembly | 14.85 | 0.11 | **0.07** | 0.03 |
+| Model | 17.21 | 17.19 | **12.02** | 11.95 |
+| Four voice profiles | 2.09 | 0.16 | **0.32** | 0.27 |
+| JavaScript and vocabulary | 0.12 | 0.05 | **0.05** | 0.02 |
+| **Total** | 34.27 | 17.51 | **12.47** | 12.27 |
+
+The complete package is 29% smaller than v0.1.0 and 64% smaller than the ONNX deployment. With gzip it is 12.27 MB against 15.78 MB and 21.07 MB.
+
+Entropy-coded weights no longer shrink under gzip, so the gain is smaller over a compressed connection. The WebAssembly row counts one build, because a browser downloads only one.
+
+<details>
+<summary>What the model file contains</summary>
+
+| Bytes | v0.1.0 | v0.2.0 |
+| --- | ---: | ---: |
+| Weights | 16,152,254 | 11,517,954 |
+| Entropy tables | – | 8,000 |
+| Graph, with weight scales | 561,675 | 238,386 |
+| Convolution biases | 204,440 | 157,336 |
+| Lookup tables and other constants | 274,207 | 103,076 |
+| **Total** | **17,192,576** | **12,024,752** |
+
+</details>
 
 ## What runs where
 
 | Component | Purpose |
 | --- | --- |
-| [conversion](conversion/) | Calibration, graph lowering, verification and speaker quantization for one pinned Italian checkpoint |
-| [runtime/kitten](runtime/kitten/) | Two-stage TFLite executor, integer speech kernels and native reference runner |
+| [conversion](conversion/) | Weight compression, graph conversion, entropy coding, verification and voice profiles for one pinned Italian checkpoint |
+| [runtime/kitten](runtime/kitten/) | WebAssembly executor, Toom-Cook convolutions, XNNPACK microkernels, speech operators, memory planner, weight decoder and native reference runner |
 | [runtime/xnnrt](runtime/xnnrt/) | Standalone TFLite reader, partitioner, kernels and XNNPACK delegate logic extracted from the DocCornerNet deployment toolchain |
-| [docker](docker/) | Pinned XNNPACK build with the original size patches, operator trimming and single-thread pthreadpool shim |
+| [docker](docker/) | Pinned XNNPACK build for the general runner, with size patches, operator trimming and a single-thread pthreadpool shim |
 | [lib](lib/) and [bin](bin/) | Text processing, trusted asset checks, WAV output and CLI |
-| [benchmark](benchmark/) | Per-request measurements, sizes, model structure, native traces and output hashes |
+| [benchmark](benchmark/) | Per-clip and per-request measurements behind every figure on this page |
 
-**Use the speech CLI for this model.** Its two dynamic subgraphs and 15 custom operator types require the supplied kernels. Stock TFLite without those registrations cannot execute it. The general xnnrt reader supports a subset of single-subgraph models. It is built separately so its additional operators and file system stay out of the speech WASM.
+The encoder turns token IDs and a prosody vector into durations and two feature streams. The host repeats them to frame resolution. The decoder produces 600 float samples per frame. The host trims silence, fades and normalizes.
 
-The encoder receives token IDs and a length-dependent prosody vector. It returns durations and two feature streams. The host expands them to frame resolution and passes them and the voice vectors to the decoder. The decoder emits 600 signed square-root codes per frame. The host expands each code to its signed square, trims boundary silence, fades and normalizes the signal.
+**Use the supplied runtime for this model.** The graph has two dynamic subgraphs and custom operators, including the weight decoder, so stock TFLite cannot run the file. The [native runner](runtime/kitten/runner.cpp) expands the weights first, after which TensorFlow Lite 2.20 delegates all 221 convolutions to XNNPACK.
 
-The [graph audit](benchmark/graph.json) counts **867 INT8 and 320 INT32 tensors**, with no floating-point tensors or dequantization operators. INT32 handles token IDs, durations, biases and fixed-point constants. Kernels use wider accumulators. Quantization scales remain floating-point metadata. All **221 convolutions**, including pointwise projections, execute on XNNPACK. The **205 custom nodes** cover operations such as recurrent gates, attention, normalization and waveform reconstruction. The native reference uses TensorFlow Lite 2.20 with 54 encoder and 34 decoder XNNPACK partitions. The WASM executor calls the QS8/QC8W operators directly.
-
-### Run another supported TFLite model
+The general xnnrt runner is separate and handles a subset of ordinary single-subgraph models. It is not used for speech:
 
 ```sh
 node dist/xnnrt-run.cjs model.tflite input.bin output.bin
 ```
 
-Supply one raw file per input, followed by one destination per output, in tensor order. Inputs must exactly match shape and element type, with little-endian numeric data. Output files are replaced. The command prints the node and XNNPACK partition counts. The trimmed SDK covers the tested operator set. Unsupported graphs can fail at load or execution. Only use trusted models. The [smoke test](tests/xnnrt.py) builds a two-channel INT8 convolution, verifies the expected output and checks invalid input and model rejection.
+Supply one raw little-endian file per input and one destination per output, in tensor order. Output files are replaced. Only use trusted models.
 
-## Convert and quantize from source
+## Convert from source
 
-Run these commands at the root of a source checkout. The conversion environment was tested on macOS arm64 with Python 3.11.14. ONNX Runtime is used offline to measure activation ranges. Inference requires only the converted assets and the WASM runtime.
+Tested on macOS arm64 with Python 3.11.14. Run at the root of a source checkout.
 
 ```sh
 python3.11 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip install huggingface_hub
+python -m pip install -r requirements.txt huggingface_hub
 hf download KittenML/kitten-tts-2-nano \
   kitten_tts_2_nano_it.onnx voices_it.npz vocab.json \
   --revision 0843ae614780b04e4260c91b601e374c4b81250d \
   --local-dir build/upstream
-sh tools/convert.sh build/upstream
+unzip kitten-it-weights.zip   # from the release: the exact integers of v0.2.0
+sh tools/convert.sh build/upstream build/weights
 ```
 
-The [conversion script](tools/convert.sh) runs the following stages. Each can also be run independently after its prerequisites.
+`convert.sh` builds the TFLite file, decodes it again to prove that every integer survived, writes the voice profiles and compares the hashes with [approved.json](lib/approved.json). Without the second argument it packs the upstream integers without loss into a 15.31 MB file. The hash check then stops with a message, because that is not the released build. To use it, copy `models/sha256.json` to `lib/approved.json`.
+
+To recompute the compressed integers instead of downloading them:
 
 ```sh
-python conversion/calibrate.py build/upstream build/calibration
-python conversion/convert.py build/upstream build/calibration
-python conversion/verify.py build/calibration/kitten-it.tflite
-python tests/size.py build/calibration/kitten-it.tflite
-python conversion/package.py build/upstream build/calibration models
-cmp models/sha256.json lib/approved.json
-python tools/inspect_size.py models/kitten-it.tflite
+python conversion/compress.py build/upstream conversion/steps.json build/weights
 ```
 
-1. Check the original graph and speaker pack by SHA-256. Collect ranges on eight Italian prompts across four voices. The last four [prompts](conversion/cases.json) are held out. The fixture contains the exact IDs and speed used in the test. Random noise is seeded.
-2. Use per-output-channel signed weights, symmetric activations and INT32 convolution biases. Share ranges across the ten middle transformer passes. Equalize generator channels and compensate in downstream filters. Express linear layers as 1×1 convolutions and fold transposed convolution strides into channels followed by overlap-add.
-3. Pack fixed-point lookup tables, reuse identical buffers and vectors, and export encoder and decoder signatures. Keep only the 153 reachable position and speaker rows.
-4. Verify the graph, export the four signed-byte profiles and compare all inference assets with the approved release hashes.
+This takes two to three minutes. Parallel floating-point sums are not bit-reproducible: a second run changed 97 integers out of 6.5 million by one unit. The result is equivalent, but its hash differs from the release.
 
-The node indices are specific to [this KittenML revision](https://huggingface.co/KittenML/kitten-tts-2-nano/tree/0843ae614780b04e4260c91b601e374c4b81250d). Numerical libraries and CPU architectures can affect calibration. The CLI rejects a different graph hash before loading it. If regeneration differs, keep the release manifest intact and investigate the inputs and calibration environment. Use the matched release assets for the recorded results.
+The compressed style projections only cover the four released voices. **Adding a voice requires a new compression run that includes it.**
 
-## Build both runtimes
+## Build the runtime
 
-With Emscripten 7.0.4 active, extract the optional `xnnpack-sdk.zip` release into the checkout and run the build.
+With Emscripten 7.0.4 active, this builds both speech modules. They need no library:
 
 ```sh
-unzip xnnpack-sdk.zip
 sh tools/build.sh
 ```
 
-To rebuild the SDK from upstream sources, run the following in a fresh checkout instead. The Docker stage exports headers and static libraries only.
+The separate general runner needs the XNNPACK SDK. Extract the optional `xnnpack-sdk.zip` from the release into the checkout first, or rebuild it from upstream sources:
 
 ```sh
 docker buildx build --target export-xnnpack-libs \
@@ -98,126 +237,33 @@ docker buildx build --target export-xnnpack-libs \
 sh tools/build.sh
 ```
 
-The measured build used the verified DocCornerNet SDK archives and Emscripten 7.0.4. The Docker recipe is included for rebuilds and was not rerun for this measurement. XNNPACK is pinned to `585e73e63cb35c8a416c83a48ca9ab79f7f7d45e`. The library uses SIMD128, single-thread execution, trimmed kernel tables and `-fno-slp-vectorize`. The final modules use LTO. The speech executor shares compatible packed pointwise operators, recycles temporary buffers, uses SIMD dot products for recurrent and attention projections and precomputes per-channel transforms for long time axes.
-
-## Galaxy Tab S8 benchmark
-
-Measured on 30 December 2026 on a Samsung SM-X706B running Android 16 and Chrome 159. The baseline was the existing browser deployment with four ONNX stages. The candidate used the same Italian text processing and lip timing adapter with the converted model. Both used one fresh worker per pass and one inference thread. A 3D avatar rendered throughout. Audio was synthesized locally with no replay, server inference or playback. An HTTP server on the development machine delivered assets over USB loopback with caching disabled. Initialization on a public network may differ.
-
-Four passes ran in **A–B–B–A** order. Each pass initialized the first voice, synthesized the first phrase once outside the warm statistics, then synthesized all 16 phrase and voice combinations. Battery charge stayed at 30%. Reported battery temperature moved from 26.9 to 27.1 °C. These measurements cover one device and two passes per runtime.
-
-| Metric | Deployed | TFLite + XNNPACK | Change |
-| --- | ---: | ---: | ---: |
-| Warm requests | 32 | 32 | — |
-| Median initialization, ms | 2038.55 | 669.45 | -67.16% |
-| Median cold total, ms | 3652.25 | 1563.75 | -57.18% |
-| Warm median, ms | 1784.75 | 1088.95 | -38.99% |
-| Warm mean, ms | 1677.0 | 992.78 | -40.80% |
-| Warm p95, ms | 2475.5 | 1440.03 | -41.83% |
-| Aggregate RTF | 0.5443 | 0.3253 | -40.24% |
-| Total generated audio, s | 98.6 | 97.65 | -0.96% |
-| Median rendered frames/s | 60.018 | 60.176 | +0.26% |
-
-Initialization starts after importing the outer voice module. Cold time includes initialization, first-profile readiness and synthesis through the complete first WAV. Warm requests exclude profile preparation and include text processing, inference, WAV encoding and lip timing. The p95 uses linear interpolation. RTF is total wall time divided by total generated audio time. Lower is faster. Median frame rate uses the rendered frame count during each request.
-
-| Pass | Engine | Init ms | First synthesis ms | Cold total ms | Warm mean ms |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 1 | Deployed | 1916.9 | 1458.7 | 3375.8 | 1596.3 |
-| 2 | TFLite | 663.2 | 886.9 | 1551.4 | 986.09 |
-| 3 | TFLite | 675.7 | 897.1 | 1576.1 | 999.46 |
-| 4 | Deployed | 2160.2 | 1768.2 | 3928.7 | 1757.71 |
-
-### All paired cases
-
-Each time is the mean of two warm runs. Audio lengths use the first warm pass. The candidate was faster in **16 of 16** pairs.
-
-- **8** Benvenuti, che piacere avervi qui!
-- **9** Ha due possibilità, può scegliere ora oppure aspettare.
-- **10** Il treno delle 17:45 parte dal binario tre.
-- **11** Ciao!
-
-| Prompt | Voice | Deployed ms | TFLite ms | Reduction | Deployed audio s | TFLite audio s |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 8 | Francesca | 1420.7 | 847.15 | 40.4% | 2.675 | 2.7 |
-| 8 | Alessandro | 1418.0 | 875.8 | 38.2% | 2.65 | 2.75 |
-| 8 | Giorgio | 1452.85 | 881.65 | 39.3% | 2.725 | 2.75 |
-| 8 | Davide | 1497.65 | 908.15 | 39.4% | 2.8 | 2.85 |
-| 9 | Francesca | 2106.9 | 1267.2 | 39.9% | 4.1 | 3.95 |
-| 9 | Alessandro | 2113.65 | 1285.7 | 39.2% | 4.1 | 4 |
-| 9 | Giorgio | 2156.9 | 1291.55 | 40.1% | 4.15 | 4.025 |
-| 9 | Davide | 2235.2 | 1328.7 | 40.6% | 4.275 | 4.175 |
-| 10 | Francesca | 2380.9 | 1405.75 | 41.0% | 4.4 | 4.275 |
-| 10 | Alessandro | 2353.75 | 1412.6 | 40.0% | 4.25 | 4.3 |
-| 10 | Giorgio | 2403.15 | 1426.8 | 40.6% | 4.4 | 4.325 |
-| 10 | Davide | 2436.85 | 1458.3 | 40.2% | 4.475 | 4.45 |
-| 11 | Francesca | 693.75 | 372.55 | 46.3% | 1.075 | 1.075 |
-| 11 | Alessandro | 716.55 | 369.95 | 48.4% | 1.075 | 1.075 |
-| 11 | Giorgio | 724.55 | 379.0 | 47.7% | 1.1 | 1.075 |
-| 11 | Davide | 720.7 | 373.6 | 48.2% | 1.05 | 1.05 |
-
-**Quality limits.** The integer conversion changes the sound and timing of the original model. Mean absolute utterance duration difference was 60.94 ms. Word starts moved by 60.42 ms on average, with a maximum of 200 ms. Each captured WAV was checked for nonzero audio, valid duration and sample format. No perceptual listening score or speaker similarity score was measured. Byte equality below refers to builds of the converted model.
-
-### Download footprint
-
-Values are bytes. Gzip uses level 9 on each file separately. The complete package includes the four profiles, JavaScript and vocabulary. It excludes unrelated avatar assets, licensing files, the standalone command-line tools and the separate general xnnrt binary.
-
-| Resource | Deployed raw | TFLite raw | Raw change | Deployed gzip | TFLite gzip | Gzip change |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| WASM only | 14,848,852 | 110,329 | -99.26% | 3,792,479 | 42,054 | -98.89% |
-| Model only | 17,210,390 | 17,192,576 | -0.10% | 15,489,757 | 15,673,954 | +1.19% |
-| WASM + model | 32,059,242 | 17,302,905 | -46.03% | 19,282,236 | 15,716,008 | -18.49% |
-| Four voice profiles | 2,088,960 | 156,672 | -92.50% | 1,747,841 | 47,160 | -97.30% |
-| JavaScript + vocabulary | 121,231 | 52,944 | -56.33% | 44,138 | 21,548 | -51.18% |
-| **Complete browser package** | 34,269,433 | 17,512,521 | -48.90% | 21,074,215 | 15,784,716 | -25.10% |
-
-The raw model saves only **17,814 bytes** against the deployed weights. Gzip costs **184,197 extra bytes** for the model alone. Most savings come from the specialized WASM and the four profiles. The original profiles contained 510 rows of 256 float32 values each. Each released profile has 153 rows of 256 signed bytes.
-
-### Integrated widget check
-
-The packaged widget uses the same WASM and model as the paired runs. Its versioned loader, integrity checks and JavaScript bring the [four-profile payload](benchmark/widget-sizes.json) to 17,513,059 bytes raw and 15,785,150 bytes with per-file gzip. This excludes the renderer and prerecorded waiting phrases.
-
-In a separate Galaxy Tab S8 run, the example fetched one WASM file, one TFLite graph and the selected voice profile. Its first visible speech segment started 1.761 s after the button press. Rendering averaged 59.94 fps during playback. The test checked jaw movement, gestures, interruption and return to idle. The widget adapter reproduced all 16 reference WAVs byte for byte. This single interaction is separate from the paired throughput results.
-
-### Why the first TFLite grew
-
-The upstream ONNX checkpoint was already weight-quantized and occupied 17,364,795 bytes. Converting the remaining activations to INT8 reduces working data. It does little to shrink weights already stored at one byte each. The first integer export added repeated per-channel scale and zero-point arrays and large tables for nonlinear speech operations.
-
-| Stored bytes | Initial TFLite | Shared vectors | Final TFLite |
-| --- | ---: | ---: | ---: |
-| Convolution weights | 15,365,822 | 15,365,822 | 15,365,822 |
-| Recurrent weights | 786,432 | 786,432 | 786,432 |
-| Convolution biases | 204,440 | 204,440 | 204,440 |
-| Graph and metadata | 2,752,492 | 602,780 | 561,675 |
-| Snake | 663,552 | 663,552 | 67,392 |
-| Companding | 131,076 | 131,076 | 0 |
-| Polar | 131,072 | 131,072 | 760 |
-| Position embeddings | 65,536 | 65,536 | 19,584 |
-| Excitation | 81,924 | 81,924 | 28,673 |
-| Other constants | 157,798 | 157,798 | 157,798 |
-| **Total** | 20,340,144 | 18,190,432 | 17,192,576 |
-
-Sharing quantization vectors saved 2,149,712 bytes. The next pass saved another 997,856 bytes. Snake uses five ternary differences per byte and symmetry. Polar conversion uses integer thresholds verified over all 65,536 signed input pairs. An integer recurrence generates the companding map. Narrower excitation tables, reachable positions, shared shapes and removal of internal names account for the remainder. Convolution and recurrent weights stayed unchanged. The final model is **3,147,568 bytes smaller** than the first export.
+XNNPACK is pinned to `585e73e63cb35c8a416c83a48ca9ab79f7f7d45e`. A local rebuild without Docker gave byte-identical XNNPACK libraries. The Docker recipe itself was not rerun. Everything runs on a single thread.
 
 ## Reproduce the checks
 
-After building and converting, run the following commands at the repository root.
-
 ```sh
-npm test
+npm test                                   # text, four voices, damaged files
 python tests/size.py models/kitten-it.tflite
 python tests/xnnrt.py
-python tests/benchmark.py
-node tests/parity.mjs
-node tools/benchmark.mjs
+python tests/benchmark.py                  # recomputes the published figures
+python conversion/reference.py build/upstream build/reference build/weights
+node tests/parity.mjs                      # waveforms against ONNX, --simd for the plain build
+sh tests/probe.sh && node tests/tensors.mjs   # 409 intermediate tensors
+node build/conv.cjs                        # convolutions against a double-precision loop
+build/model models/kitten-it.tflite        # damaged and truncated model files
+node tools/benchmark.mjs                   # local timing and WAV hashes
 ```
 
-- [Native execution plan](benchmark/native.txt) and [raw parity](benchmark/parity.txt) cover 16 cases. The native TensorFlow Lite runner and the browser binary produced identical token durations and signed waveform codes. All 16 captured TFLite WAVs remained byte-identical across the last size optimization.
-- The [Node benchmark](benchmark/node.json) preloads each voice, runs each case once and verifies each WAV against its [tablet hash](benchmark/reference.json). On an Apple M2 Pro with Node 22.23.5 the mean was 666.32 ms and aggregate RTF was 0.2184. Node timing excludes the avatar and browser adapter.
-- [Device requests](benchmark/tablet.json), [summary](benchmark/summary.json), [asset hashes](benchmark/sizes.json) and [model layout](benchmark/layout.json) preserve the measurements. The tablet host and the deployed baseline are external to this repository. The local benchmark exercises the released speech path. The Python benchmark test checks the recorded statistics.
+With the same weights, the runtime reproduces ONNX with identical durations on all 48 sentence and voice pairs, and 30–72 dB of waveform signal-to-noise ratio on the 16 pairs that are synthesized in full. The lowest value comes from a single 25 ms frame. The [parity log](benchmark/parity.txt) and the [native TFLite plan](benchmark/native.txt) are recorded.
 
-## Create release assets
+`python tools/release.py` writes the release archives and checksums to `release/`. Generated assets and upstream weights stay outside version control.
 
-After verification, run `python tools/release.py` from the checkout with the SDK under `build/xnnpack/`. The script writes the model archive, runtime archive, optional SDK and checksums to `release/`. Generated assets and upstream weights stay outside version control.
+## Limits
+
+- One checkpoint, one language, four voices, one speaking speed.
+- Speed was measured on one tablet. Safari, Firefox, x86 computers and phones are untested.
+- The two WebAssembly builds differ in the last bits of the waveform.
+- PESQ and pitch differences are small but not zero. The lossless 15.31 MB build is the choice when every last detail matters.
 
 ## Licensing
 

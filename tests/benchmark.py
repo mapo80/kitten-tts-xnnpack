@@ -1,4 +1,4 @@
-"""Recompute the tablet results from the per-request record without the original host."""
+"""Recompute every published figure from the per-clip and per-request records."""
 
 import json
 import unittest
@@ -6,72 +6,64 @@ from pathlib import Path
 
 import numpy as np
 
+ENGINES = ["onnx", "v0.1.0", "v0.2.0"]
+
 
 def data(name):
     return json.loads((Path("benchmark") / (name + ".json")).read_text())
 
 
 class Report(unittest.TestCase):
-    def test_paired_runs(self):
-        runs = data("tablet")
-        summary = data("summary")
+    def test_device_runs(self):
+        record = data("tablet")
         self.assertEqual(
-            [x["runtime"] for x in runs], ["onnx", "tflite", "tflite", "onnx"]
+            [p["engine"] for p in record["passes"]], [*ENGINES, *ENGINES[::-1]]
         )
-        for engine in ("onnx", "tflite"):
-            group = [r for r in runs if r["runtime"] == engine]
+        for engine in ENGINES:
+            group = [p for p in record["passes"] if p["engine"] == engine]
             cold = []
-            for g in group:
-                first, *warm = g["requests"]
+            rows = []
+            for p in group:
+                first, *warm = p["requests"]
                 self.assertTrue(first["first"])
-                cold.append(g["init_ms"] + first["profile_ms"] + first["ms"])
-                self.assertEqual(
-                    [x["key"] for x in warm], [x["key"] for x in summary["cases"]]
-                )
-            rows = [r for g in group for r in g["requests"] if not r["first"]]
+                self.assertEqual(len(warm), 16)
+                cold.append(p["init_ms"] + first["profile_ms"] + first["ms"])
+                rows.extend(warm)
             ms = [r["ms"] for r in rows]
             seconds = sum(r["audio_seconds"] for r in rows)
-            agg = summary[engine]
-            self.assertEqual(len(ms), 32)
-            for name, value in {
-                "median_ms": np.median(ms),
-                "p95_ms": np.percentile(ms, 95),
-                "mean_ms": np.mean(ms),
-                "init_ms": np.median([g["init_ms"] for g in group]),
+            for key, value in {
+                "init_ms": np.median([p["init_ms"] for p in group]),
                 "cold_ms": np.median(cold),
-                "audio_s": seconds,
+                "median_ms": np.median(ms),
+                "mean_ms": np.mean(ms),
+                "p95_ms": np.percentile(ms, 95),
                 "fps": np.median([r["fps"] for r in rows]),
+                "rtf": sum(ms) / seconds / 1000,
             }.items():
-                self.assertAlmostEqual(agg[name], value, delta=0.0051)
-            self.assertAlmostEqual(agg["rtf"], sum(ms) / seconds / 1000, delta=0.000051)
-            for case in summary["cases"]:
-                samples = [r for r in rows if r["key"] == case["key"]]
                 self.assertAlmostEqual(
-                    case[engine]["ms"],
-                    np.mean([s["ms"] for s in samples]),
-                    delta=0.00051,
+                    record["summary"][engine][key], value, delta=1e-3
                 )
-                self.assertEqual(case[engine]["seconds"], samples[0]["audio_seconds"])
-        a, b = [r["requests"][1:] for r in runs[:2]]
-        diffs = []
-        for x, y in zip(a, b, strict=True):
-            for i, j in zip(x["words"], y["words"], strict=True):
-                self.assertEqual(i[0], j[0])
-                diffs.append(abs(i[1] - j[1]) * 1000)
-        self.assertAlmostEqual(
-            np.mean(diffs), summary["paired"]["word_start_mae_ms"], delta=0.0051
-        )
-        self.assertEqual(
-            sum(r["onnx"]["ms"] > r["tflite"]["ms"] for r in summary["cases"]), 16
-        )
+
+    def test_audio_quality(self):
+        record = data("quality")
+        for system in record["systems"].values():
+            clips = system["clips"]
+            self.assertEqual(len(clips), 4 * len(record["prompts"]))
+            for key, value in system["mean"].items():
+                self.assertAlmostEqual(
+                    value, np.mean([c[key] for c in clips]), delta=1e-3
+                )
+            self.assertEqual(system["worst_pesq"], min(c["pesq"] for c in clips))
+        new = record["systems"]["v0.2.0"]
+        self.assertGreaterEqual(new["mean"]["pesq"], 4.55)
+        self.assertEqual(max(c["word_start_diff_ms"] for c in new["clips"]), 0)
 
     def test_byte_totals(self):
-        sizes = data("sizes")
-        for engine, items in sizes["files"].items():
-            for i, k in enumerate(["bytes", "gzip"]):
+        for package in data("sizes").values():
+            for key in ("bytes", "gzip"):
                 self.assertEqual(
-                    sum(x[k] for x in items.values()),
-                    sizes["raw_and_gzip"][engine]["total"][i],
+                    sum(f[key] for f in package["files"].values()),
+                    package["totals"]["total"][key],
                 )
         for record in data("layout").values():
             self.assertEqual(

@@ -1,0 +1,132 @@
+{
+ "method": "One stage at a time in the released INT8 engine (or one defect at a time in ONNX); everything else float ONNX, same durations and noise. Prompt 8, mean of four voices. PESQ wideband against ONNX, maximum 4.64.",
+ "stages": {
+  "encoder": {
+   "snr": -3.169,
+   "lsd": 2.717,
+   "dhnr": -0.391,
+   "pesq": 1.934,
+   "stoi": 0.927
+  },
+  "f0_energy": {
+   "snr": -3.148,
+   "lsd": 2.185,
+   "dhnr": -0.234,
+   "pesq": 3.517,
+   "stoi": 0.977
+  },
+  "decoder": {
+   "snr": 13.324,
+   "lsd": 1.306,
+   "dhnr": -0.083,
+   "pesq": 3.978,
+   "stoi": 0.982
+  },
+  "stft_source": {
+   "snr": 0.029,
+   "lsd": 1.734,
+   "dhnr": -0.301,
+   "pesq": 3.916,
+   "stoi": 0.985
+  },
+  "generator": {
+   "snr": 8.714,
+   "lsd": 3.977,
+   "dhnr": -2.849,
+   "pesq": 2.117,
+   "stoi": 0.929
+  },
+  "only 3879 step 12/127 + clip": {
+   "snr": 21.01,
+   "lsd": 2.738,
+   "dhnr": -0.709,
+   "pesq": 2.739,
+   "stoi": 0.972
+  },
+  "  .. phase half only": {
+   "snr": 24.514,
+   "lsd": 1.995,
+   "dhnr": -0.325,
+   "pesq": 3.265,
+   "stoi": 0.984
+  },
+  "  .. magnitude half only": {
+   "snr": 23.6,
+   "lsd": 2.223,
+   "dhnr": -0.457,
+   "pesq": 3.084,
+   "stoi": 0.981
+  },
+  "3879 quant + iSTFT kernel + sqrt codec": {
+   "snr": 16.848,
+   "lsd": 3.591,
+   "dhnr": -0.561,
+   "pesq": 2.301,
+   "stoi": 0.948
+  },
+  "  .. sqrt codec only": {
+   "snr": 38.337,
+   "lsd": 0.82,
+   "dhnr": -0.04,
+   "pesq": 4.019,
+   "stoi": 1.0
+  }
+ },
+ "defects": {
+  "onnx itself": {
+   "snr": 228.476,
+   "lsd": 0.0,
+   "dhnr": 0.0,
+   "pesq": 4.644,
+   "t48": 1.5,
+   "t96": 3.225
+  },
+  "wrong concat scale (1981) only": {
+   "snr": 15.082,
+   "lsd": 1.077,
+   "dhnr": 0.168,
+   "pesq": 4.149,
+   "t48": 2.4,
+   "t96": 2.7
+  },
+  "  same tensor, right scale": {
+   "snr": 29.353,
+   "lsd": 0.281,
+   "dhnr": -0.03,
+   "pesq": 4.599,
+   "t48": 1.45,
+   "t96": 3.275
+  },
+  "saturated noise_convs only": {
+   "snr": 16.349,
+   "lsd": 1.224,
+   "dhnr": -0.171,
+   "pesq": 4.32,
+   "t48": 2.1,
+   "t96": 2.775
+  },
+  "int8 iSTFT basis only": {
+   "snr": 33.72,
+   "lsd": 1.229,
+   "dhnr": -0.055,
+   "pesq": 4.421,
+   "t48": 3.55,
+   "t96": 25.8
+  },
+  "exp capped at 2 only": {
+   "snr": 20.418,
+   "lsd": 0.995,
+   "dhnr": 0.154,
+   "pesq": 3.851,
+   "t48": 1.0,
+   "t96": 3.425
+  }
+ },
+ "log_magnitude_max": {
+  "francesca": 2.304,
+  "alessandro": 3.333,
+  "giorgio": 3.026,
+  "davide": 2.703
+ },
+ "f0_step_hz": 2.166
+}

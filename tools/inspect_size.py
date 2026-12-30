@@ -15,25 +15,24 @@ def report(path):
     seen = set()
     for graph in model.subgraphs:
         for op in graph.operators:
-            name = model.operatorCodes[op.opcodeIndex].customCode
+            code = model.operatorCodes[op.opcodeIndex]
             for index, tensor in enumerate(op.inputs):
                 buf = graph.tensors[tensor].buffer
                 if buf == 0 or buf in seen:
                     continue
                 seen.add(buf)
-                group = {
-                    (None, 1): "convolution_weights",
-                    (None, 2): "convolution_biases",
-                    (b"KittenLSTM", 1): "recurrent_weights",
-                    (b"KittenAdaptive", 5): "snake",
-                    (b"KittenInverse", 5): "companding",
-                    (b"KittenPolar", 1): "polar",
-                    (b"KittenPolar", 2): "polar",
-                    (b"KittenEmbed", 2): "positions",
-                }.get(
-                    (name, index),
-                    "excitation" if name == b"KittenSource" else "other_constants",
-                )
+                if code.customCode == b"KittenUnpack":
+                    group = ("packed_weights", "frequency_tables", "weight_scales")[
+                        index
+                    ]
+                elif code.builtinCode == fb.BuiltinOperator.CONV_2D and index == 2:
+                    group = "convolution_biases"
+                elif code.customCode in (b"KittenNorm", b"KittenAdaptive"):
+                    group = "normalization"
+                elif code.customCode == b"KittenSource" and index == 3:
+                    group = "noise_table"
+                else:
+                    group = "other_constants"
                 totals[group] += len(model.buffers[buf].data)
     assert len(seen) == len(model.buffers) - 1
     return dict(total=len(data), graph=len(data) - sum(totals.values()), **totals)

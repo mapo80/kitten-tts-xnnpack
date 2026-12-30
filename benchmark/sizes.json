@@ -1,60 +1,28 @@
 {
-  "raw_and_gzip": {
-    "onnx": {
-      "wasm": [
-        14848852,
-        3792479
-      ],
-      "model": [
-        17210390,
-        15489757
-      ],
-      "profiles": [
-        2088960,
-        1747841
-      ],
-      "js_vocab": [
-        121231,
-        44138
-      ],
-      "total": [
-        34269433,
-        21074215
-      ],
-      "wasm_model": [
-        32059242,
-        19282236
-      ]
+  "onnx": {
+    "totals": {
+      "wasm": {
+        "bytes": 14848852,
+        "gzip": 3792479
+      },
+      "model": {
+        "bytes": 17210390,
+        "gzip": 15489757
+      },
+      "profiles": {
+        "bytes": 2088960,
+        "gzip": 1747841
+      },
+      "js_vocab": {
+        "bytes": 121231,
+        "gzip": 44138
+      },
+      "total": {
+        "bytes": 34269433,
+        "gzip": 21074215
+      }
     },
-    "tflite": {
-      "wasm": [
-        110329,
-        42054
-      ],
-      "model": [
-        17192576,
-        15673954
-      ],
-      "profiles": [
-        156672,
-        47160
-      ],
-      "js_vocab": [
-        52944,
-        21548
-      ],
-      "total": [
-        17512521,
-        15784716
-      ],
-      "wasm_model": [
-        17302905,
-        15716008
-      ]
-    }
-  },
-  "files": {
-    "onnx": {
+    "files": {
       "ort-wasm-simd-threaded.wasm": {
         "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
         "bytes": 14848852,
@@ -130,8 +98,32 @@
         "bytes": 1313,
         "gzip": 552
       }
+    }
+  },
+  "v0.1.0": {
+    "totals": {
+      "wasm": {
+        "bytes": 110329,
+        "gzip": 42054
+      },
+      "model": {
+        "bytes": 17192576,
+        "gzip": 15673954
+      },
+      "profiles": {
+        "bytes": 156672,
+        "gzip": 47160
+      },
+      "js_vocab": {
+        "bytes": 52942,
+        "gzip": 21547
+      },
+      "total": {
+        "bytes": 17512519,
+        "gzip": 15784715
+      }
     },
-    "tflite": {
+    "files": {
       "kitten.wasm": {
         "sha256": "18166c34b54ff6d7345e5764d1e1351aee68a41ac17e9dcddeb287051b99c7dd",
         "bytes": 110329,
@@ -178,9 +170,105 @@
         "gzip": 11690
       },
       "modello.mjs": {
-        "sha256": "03886e6b910ed353aa6e55f8865e6702aa86fa6c47ded6f711bdfa81d6565927",
-        "bytes": 89,
-        "gzip": 97
+        "sha256": "c760381ea99f8ecbeeae811ed4a54e486165d3ae1f7df5bd0a2c82f047257613",
+        "bytes": 87,
+        "gzip": 96
+      },
+      "nano.mjs": {
+        "sha256": "eb1456f55c054997f0f41fada516d2ca87208a153d9ac0ce91f9e3ee56272efa",
+        "bytes": 2707,
+        "gzip": 1191
+      },
+      "sintesi.mjs": {
+        "sha256": "fd98af692188ac5bbad42c4938dd9e3be9d4844dac794dfc2382056d644f46d8",
+        "bytes": 8252,
+        "gzip": 3407
+      },
+      "vocab.json": {
+        "sha256": "f96ba7baac25095152c28d9d23bca33685cd7411aad802f9fb1c9a3d2b06d046",
+        "bytes": 1313,
+        "gzip": 552
+      }
+    }
+  },
+  "v0.2.0": {
+    "totals": {
+      "wasm": {
+        "bytes": 70752,
+        "gzip": 25691
+      },
+      "model": {
+        "bytes": 12024752,
+        "gzip": 11950024
+      },
+      "profiles": {
+        "bytes": 321536,
+        "gzip": 274217
+      },
+      "js_vocab": {
+        "bytes": 48954,
+        "gzip": 20786
+      },
+      "total": {
+        "bytes": 12465994,
+        "gzip": 12270718
+      }
+    },
+    "files": {
+      "kitten.wasm": {
+        "sha256": "dbbd1f91fb4c681cd9daf0a0a2cf08a2759f45d3f2fa75769c330aaa03c9e475",
+        "bytes": 70752,
+        "gzip": 25691
+      },
+      "kitten-it.tflite": {
+        "sha256": "917a98ce274b94218b525b9c66719a7213bb0c7271ee4017b24b60bce6175e2e",
+        "bytes": 12024752,
+        "gzip": 11950024
+      },
+      "francesca.bin": {
+        "sha256": "e676c66e9d2df56f569018074e85749bc6e9016531e04fb7717d797646f6c575",
+        "bytes": 80384,
+        "gzip": 68315
+      },
+      "alessandro.bin": {
+        "sha256": "8950f8181f52c8f44fd6824afa12650f341d1740cac3c624773336a497720886",
+        "bytes": 80384,
+        "gzip": 68282
+      },
+      "giorgio.bin": {
+        "sha256": "58595dbef635d4c1e22ee7835575571e0774503416e675764aa0c656fd73d4fe",
+        "bytes": 80384,
+        "gzip": 68918
+      },
+      "davide.bin": {
+        "sha256": "373a9a174b295163c93f687205331d9e3a66c29eecd62c0cd10b8a7424a86aad",
+        "bytes": 80384,
+        "gzip": 68702
+      },
+      "engine.mjs": {
+        "sha256": "9d529f2f942799ddaee10949ab72151c84d95539c370f9d28b8db8c8dfc1ee43",
+        "bytes": 599,
+        "gzip": 404
+      },
+      "kitten.mjs": {
+        "sha256": "a48e9174555a191cbdeef6d8cc0e96cc71f3a2e4ee2f79c726834766208a4233",
+        "bytes": 4068,
+        "gzip": 1970
+      },
+      "lavoratore.mjs": {
+        "sha256": "19d6630ce077f2e70b2100c0ea6d2a94459e6b99f414b82e91b16b857c21584c",
+        "bytes": 3270,
+        "gzip": 1477
+      },
+      "lipsync-it.mjs": {
+        "sha256": "82f42635295e6c2624be4c1b7cd96c38c1f983bec796e8a5b3ecb96c6fdd333a",
+        "bytes": 28658,
+        "gzip": 11690
+      },
+      "modello.mjs": {
+        "sha256": "1ad10f94ca7a65ff89856f15a03402c3b1f533c7589e9c4719dec8fdd85a3181",
+        "bytes": 87,
+        "gzip": 95
       },
       "nano.mjs": {
         "sha256": "eb1456f55c054997f0f41fada516d2ca87208a153d9ac0ce91f9e3ee56272efa",

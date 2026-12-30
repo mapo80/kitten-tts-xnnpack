@@ -1,31 +1,5 @@
 {
-  "initial": {
-    "total": 20340144,
-    "graph": 2752492,
-    "other_constants": 157798,
-    "convolution_weights": 15365822,
-    "convolution_biases": 204440,
-    "recurrent_weights": 786432,
-    "positions": 65536,
-    "excitation": 81924,
-    "polar": 131072,
-    "snake": 663552,
-    "companding": 131076
-  },
-  "shared": {
-    "total": 18190432,
-    "graph": 602780,
-    "other_constants": 157798,
-    "convolution_weights": 15365822,
-    "convolution_biases": 204440,
-    "recurrent_weights": 786432,
-    "positions": 65536,
-    "excitation": 81924,
-    "polar": 131072,
-    "snake": 663552,
-    "companding": 131076
-  },
-  "final": {
+  "v0.1.0": {
     "total": 17192576,
     "graph": 561675,
     "other_constants": 157798,
@@ -36,5 +10,16 @@
     "excitation": 28673,
     "polar": 760,
     "snake": 67392
+  },
+  "v0.2.0": {
+    "total": 12024752,
+    "graph": 84942,
+    "packed_weights": 11517954,
+    "frequency_tables": 8000,
+    "weight_scales": 153444,
+    "convolution_biases": 157336,
+    "normalization": 68560,
+    "other_constants": 18132,
+    "noise_table": 16384
   }
 }

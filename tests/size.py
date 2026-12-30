@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 class Size(unittest.TestCase):
-    def test_smaller_than_deployed_weights(self):
-        self.assertLess(Path(sys.argv[1]).stat().st_size, 17_210_390)
+    def test_model(self):
+        self.assertLessEqual(Path(sys.argv[1]).stat().st_size, 12_024_752)
 
 
 if __name__ == "__main__":

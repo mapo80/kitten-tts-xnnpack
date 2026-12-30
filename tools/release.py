@@ -1,4 +1,7 @@
-"""Package the two user downloads and the optional rebuild SDK from explicit paths."""
+"""Package the user downloads, the exact weights and the optional SDK from explicit paths.
+
+python tools/release.py [output directory]
+"""
 
 import hashlib
 import json
@@ -42,9 +45,8 @@ def archive(dest, entries):
     return hashlib.sha256(dest.read_bytes()).hexdigest() + "  " + dest.name + "\n"
 
 
-def main(sdk):
+def main(sdk, dest):
     root = Path(".")
-    dest = Path("release")
     dest.mkdir(exist_ok=True)
     approved = json.loads(Path("lib/approved.json").read_text())
     for name, digest in approved.items():
@@ -65,14 +67,18 @@ def main(sdk):
         "benchmark",
         "conversion/cases.json",
         "tools/benchmark.mjs",
+        "tools/memory.mjs",
         "tests/speech.test.mjs",
         "dist/kitten.mjs",
         "dist/kitten.wasm",
+        "dist/kitten-relaxed.wasm",
         "dist/xnnrt-run.cjs",
         "dist/xnnrt-run.wasm",
     ]
-    checks = archive(dest / "kitten-it-int8.zip", files(root, model))
+    checks = archive(dest / "kitten-it.zip", files(root, model))
     checks += archive(dest / "kitten-runtime.zip", files(root, runtime))
+    weights = ["build/weights/weights.npz", "build/weights/weights.json"]
+    checks += archive(dest / "kitten-it-weights.zip", files(root, weights))
     libs = [
         "lib/lib" + x + ".a"
         for x in ["XNNPACK", "xnnpack-microkernels-prod", "pthreadpool", "cpuinfo"]
@@ -89,4 +95,4 @@ def main(sdk):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/xnnpack"))
+    main(Path("build/xnnpack"), Path(sys.argv[1] if len(sys.argv) > 1 else "release"))

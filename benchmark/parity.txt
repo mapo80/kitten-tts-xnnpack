@@ -1,17 +1,17 @@
-8-francesca 40 durations and 77400 samples match
-8-alessandro 40 durations and 78600 samples match
-8-giorgio 40 durations and 79200 samples match
-8-davide 40 durations and 81600 samples match
-9-francesca 61 durations and 108000 samples match
-9-alessandro 61 durations and 109200 samples match
-9-giorgio 61 durations and 109800 samples match
-9-davide 61 durations and 114600 samples match
-10-francesca 73 durations and 115200 samples match
-10-alessandro 73 durations and 115800 samples match
-10-giorgio 73 durations and 117600 samples match
-10-davide 73 durations and 120600 samples match
-11-francesca 8 durations and 38400 samples match
-11-alessandro 8 durations and 38400 samples match
-11-giorgio 8 durations and 39000 samples match
-11-davide 8 durations and 38400 samples match
-16 cases verified. Final WASM heap 105250816 bytes
+8-francesca    76800 samples 52.5 dB, 99% of frames 53.6 dB
+8-alessandro   76800 samples 49.3 dB, 99% of frames 50.2 dB
+8-giorgio      78600 samples 47.6 dB, 99% of frames 48.1 dB
+8-davide       81000 samples 47.1 dB, 99% of frames 48.8 dB
+9-francesca    112200 samples 49.7 dB, 99% of frames 52.2 dB
+9-alessandro   111600 samples 45.8 dB, 99% of frames 49.7 dB
+9-giorgio      113400 samples 45.7 dB, 99% of frames 46.3 dB
+9-davide       117000 samples 46.1 dB, 99% of frames 46.4 dB
+10-francesca   118800 samples 51.9 dB, 99% of frames 52.7 dB
+10-alessandro  115800 samples 49.7 dB, 99% of frames 50.8 dB
+10-giorgio     119400 samples 29.5 dB, 99% of frames 46.0 dB
+10-davide      121200 samples 45.9 dB, 99% of frames 47.0 dB
+11-francesca   38400 samples 51.9 dB, 99% of frames 54.8 dB
+11-alessandro  39000 samples 56.0 dB, 99% of frames 60.2 dB
+11-giorgio     39600 samples 63.7 dB, 99% of frames 66.2 dB
+11-davide      39000 samples 72.1 dB, 99% of frames 73.7 dB
+48 duration vectors identical. 16 waveforms match. WASM heap 33554432 bytes

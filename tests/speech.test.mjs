@@ -6,7 +6,7 @@ const read = async path => JSON.parse(await readFile(path))
 const cases = await read('conversion/cases.json')
 const vocab = await read('models/vocab.json')
 
-test('all calibration and evaluation inputs match the recorded Italian token IDs', () => {
+test('all prompts match the recorded Italian token IDs', () => {
   for (const {text,ids} of cases) assert.deepEqual(tokenize(text,vocab),[ids],text)
 })
 test('long text respects the 153-token encoder boundary', () => {
