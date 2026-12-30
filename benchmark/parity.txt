@@ -1,0 +1,17 @@
+8-francesca 40 durations and 77400 samples match
+8-alessandro 40 durations and 78600 samples match
+8-giorgio 40 durations and 79200 samples match
+8-davide 40 durations and 81600 samples match
+9-francesca 61 durations and 108000 samples match
+9-alessandro 61 durations and 109200 samples match
+9-giorgio 61 durations and 109800 samples match
+9-davide 61 durations and 114600 samples match
+10-francesca 73 durations and 115200 samples match
+10-alessandro 73 durations and 115800 samples match
+10-giorgio 73 durations and 117600 samples match
+10-davide 73 durations and 120600 samples match
+11-francesca 8 durations and 38400 samples match
+11-alessandro 8 durations and 38400 samples match
+11-giorgio 8 durations and 39000 samples match
+11-davide 8 durations and 38400 samples match
+16 cases verified. Final WASM heap 105250816 bytes

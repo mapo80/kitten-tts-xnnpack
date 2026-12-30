@@ -1,0 +1,19 @@
+xnnrt
+=====
+
+xnnrt is a minimal runtime that loads TensorFlow Lite model files (.tflite) and
+executes them with XNNPACK, for the models used by document-scanner-wasm. The code
+that translates TFLite operators into XNNPACK subgraph definitions and the few
+operator kernels implemented here are derived from TensorFlow Lite 2.20.0
+(https://github.com/tensorflow/tensorflow, tensorflow/lite), Copyright 2015-2025
+The TensorFlow Authors, licensed under the Apache License, Version 2.0 (see LICENSE).
+xnnrt is not affiliated with or endorsed by Google or the TensorFlow project.
+
+Modifications: the TFLite interpreter, op resolver and delegate were replaced by a
+direct .tflite reader and XNNPACK graph builder limited to the operators used by
+document-scanner-wasm; non-delegated operators are reimplemented with results
+bit-identical to the TFLite 2.20.0 kernels.
+
+xnnrt links XNNPACK (https://github.com/google/XNNPACK, BSD 3-Clause License) and
+pthreadpool (https://github.com/Maratyszcza/pthreadpool, BSD 2-Clause License),
+which are not part of this directory.

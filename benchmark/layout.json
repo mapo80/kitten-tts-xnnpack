@@ -1,0 +1,40 @@
+{
+  "initial": {
+    "total": 20340144,
+    "graph": 2752492,
+    "other_constants": 157798,
+    "convolution_weights": 15365822,
+    "convolution_biases": 204440,
+    "recurrent_weights": 786432,
+    "positions": 65536,
+    "excitation": 81924,
+    "polar": 131072,
+    "snake": 663552,
+    "companding": 131076
+  },
+  "shared": {
+    "total": 18190432,
+    "graph": 602780,
+    "other_constants": 157798,
+    "convolution_weights": 15365822,
+    "convolution_biases": 204440,
+    "recurrent_weights": 786432,
+    "positions": 65536,
+    "excitation": 81924,
+    "polar": 131072,
+    "snake": 663552,
+    "companding": 131076
+  },
+  "final": {
+    "total": 17192576,
+    "graph": 561675,
+    "other_constants": 157798,
+    "convolution_weights": 15365822,
+    "convolution_biases": 204440,
+    "recurrent_weights": 786432,
+    "positions": 19584,
+    "excitation": 28673,
+    "polar": 760,
+    "snake": 67392
+  }
+}

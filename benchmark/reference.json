@@ -1,0 +1,66 @@
+{
+  "8-francesca": {
+    "wav": "ce5796808bfffbca38b9a5d676d4a5376fec049929c6a45690511df326a9bd11",
+    "native": "ffa0e85751577fadc451b29dabf5bfc8f76dd078054326a59926b8bdecca904c"
+  },
+  "8-alessandro": {
+    "wav": "4c5bf02a896f4b3018a3b7aabd17eabecc7e9384598f48481b31a0f0c1103fb6",
+    "native": "40b12d97104527510b3da18697efe5a38eac6b892fb2fdefa15c41138ee73cc5"
+  },
+  "8-giorgio": {
+    "wav": "ffacdfcb19cf9a36672dfbf0825327af6d0e412b5b2898a314ee053a4de4b6f0",
+    "native": "6a07a599706c987111c43c1abad456ac660b0e2cba84baef1581f3e85fca4c38"
+  },
+  "8-davide": {
+    "wav": "af2f89d50c811af269c9231f2e28fcebb0e950b2ea0caef114296185599b5acf",
+    "native": "972035e917aa58ce5e43efcb28e6ffab5500232b7a8c9135fdc78da46f2e7ab3"
+  },
+  "9-francesca": {
+    "wav": "6ddb8049943184cafe3aff87dbb0f7bf543627eaf4a501ad211c6dd6379a8081",
+    "native": "5a0916e5a918d9cf62b5c18f6ea71d498391ff7cb794554f3b72075b7a09af82"
+  },
+  "9-alessandro": {
+    "wav": "f5271fc48ec90bf4c6133e3db58bcbc4494718a831a0c504adfbe17e59fa8d39",
+    "native": "8c10cb86207c98dfd61b5f9ffeb9fcc18fbe8c061f73f73eb9025ff780d9d4dd"
+  },
+  "9-giorgio": {
+    "wav": "0b57be851a7367f938a7030f6deab8858424c183168f4440503a02ae0b794519",
+    "native": "243d34cb446be7a9e715113058931b6ed441fa5bf49a34f31ea5087262152a52"
+  },
+  "9-davide": {
+    "wav": "a71e4f57b9f64737e0919ee9cca4c5d76e8f430bafd79e1a9361293779b44180",
+    "native": "4f847cd72875a7570159aa6d96626c88c7c609aa75f0f5d42ef9f66239e085df"
+  },
+  "10-francesca": {
+    "wav": "28f7b8c3c5792a7957a8c39a03b185bbe816016ff4bf4e86bf4351ee981b914e",
+    "native": "fae1e26950e0ad4794ff9fde56c4da21f35278ada071707ce43fa60995caba5a"
+  },
+  "10-alessandro": {
+    "wav": "73c185df4526bd8b5f5555a4317cd97bc86fa61bbf2bd5fc04a2da1aaec5262b",
+    "native": "d9ebb03cacf57631e3665c3f117be2996d489bbe66c48ca9fdbd4623b9a595c6"
+  },
+  "10-giorgio": {
+    "wav": "118dd82970d301e0be57d1cd81f8f0bcfdd81dcdad4c97cb94d908b3e49d3fe7",
+    "native": "901c8916c52cc5927d2c416f60661048a4344f1b359feb541959186008a49da2"
+  },
+  "10-davide": {
+    "wav": "4c570ff3f17fa0b09b00655b7f4b7df487def0a7021719793ac9e22dd353effd",
+    "native": "32d371140a7e6a3a8dacb266b5dd64bdb79fc1f534c68bf2270465be73c3d1ba"
+  },
+  "11-francesca": {
+    "wav": "b68e1fc72819250e971941ffbe2eb78f0078e71170950e0a911708fc1c72ef63",
+    "native": "a781e967095cde8b558fed91b8be71a4c08d67b1e6a78ffaf44f63dcd1a37858"
+  },
+  "11-alessandro": {
+    "wav": "385d79ff1ca0957882430be3d1241eb57a1eeb3b8ee7cdcffc03eb2659b3fa10",
+    "native": "f16ad9c496facc30cc5d3429174cd8d9b2b416abae99e7752afd7c31cd9ffbb6"
+  },
+  "11-giorgio": {
+    "wav": "c522de09da6f4060782431cda0dcda6f4ed91d57fe1fc3e4a52bcd420636b42b",
+    "native": "26d681e9b4b501ba39ae9788a0c759435cecf56e1d45b90ffa535b2606e10dd2"
+  },
+  "11-davide": {
+    "wav": "60dc634b3ebe4a30696568f8800b91a4cd2aecc2061884e755539c27f79bcdbf",
+    "native": "0539b19d6986ed31232a5d5fca236a0fc1d98c002d7ae568697e33331d463c00"
+  }
+}

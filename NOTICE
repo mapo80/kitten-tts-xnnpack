@@ -1,0 +1,12 @@
+KittenTTS Nano Italian for XNNPACK
+
+The converted model and speaker profiles are derived from KittenML KittenTTS 2 Nano,
+licensed under Apache-2.0. The release includes the Italian model converted to
+an integer TFLite graph and the first 153 length-indexed rows of each Italian
+profile, quantized to signed bytes. Voices are synthetic. Upstream revision
+https://huggingface.co/KittenML/kitten-tts-2-nano/tree/0843ae614780b04e4260c91b601e374c4b81250d
+
+The extracted xnnrt runtime includes code derived from TensorFlow Lite 2.20.0.
+See runtime/xnnrt/NOTICE and LICENSE for attribution. TensorFlow Lite C headers
+are also included under runtime/kitten/include. The binaries use XNNPACK,
+pthreadpool, cpuinfo, FlatBuffers and Emscripten. See licenses/ for terms.

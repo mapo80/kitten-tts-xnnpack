@@ -1,0 +1,20 @@
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+encoder XNNPACK nodes=86 partitions=54 integer custom=91
+decoder XNNPACK nodes=135 partitions=34 integer custom=114
+load_ms=41.4312
+10-alessandro 0 193 54.7691 226.917
+10-davide 0 201 53.1277 236.017
+10-francesca 0 192 53.0884 221.092
+10-giorgio 0 196 53.4243 230.714
+11-alessandro 0 64 9.0745 67.4199
+11-davide 0 64 5.52483 59.9892
+11-francesca 0 64 5.48238 60.4381
+11-giorgio 0 65 5.94346 63.3653
+8-alessandro 0 131 27.2408 142.394
+8-davide 0 136 27.194 145.756
+8-francesca 0 129 26.9545 139.035
+8-giorgio 0 132 27.2272 140.567
+9-alessandro 0 182 45.262 208.393
+9-davide 0 191 43.931 221.429
+9-francesca 0 180 46.1848 217.296
+9-giorgio 0 183 43.9249 205.187

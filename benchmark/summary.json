@@ -1,0 +1,230 @@
+{
+  "onnx": {
+    "n": 32,
+    "init_ms": 2038.55,
+    "cold_ms": 3652.25,
+    "median_ms": 1784.75,
+    "mean_ms": 1677.0,
+    "p95_ms": 2475.5,
+    "fps": 60.018,
+    "audio_s": 98.6,
+    "rtf": 0.5443,
+    "model_bytes": 17210390,
+    "wasm_bytes": 14848852,
+    "assets_bytes": 34269433
+  },
+  "tflite": {
+    "n": 32,
+    "init_ms": 669.45,
+    "cold_ms": 1563.75,
+    "median_ms": 1088.95,
+    "mean_ms": 992.78,
+    "p95_ms": 1440.03,
+    "fps": 60.176,
+    "audio_s": 97.65,
+    "rtf": 0.3253,
+    "model_bytes": 17192576,
+    "wasm_bytes": 110329,
+    "assets_bytes": 17512521
+  },
+  "paired": {
+    "faster": 16,
+    "duration_mae_ms": 60.94,
+    "word_start_mae_ms": 60.42,
+    "max_word_start_ms": 200.0
+  },
+  "cases": [
+    {
+      "key": "8-francesca",
+      "text": "Benvenuti, che piacere avervi qui!",
+      "onnx": {
+        "ms": 1420.7,
+        "seconds": 2.675
+      },
+      "tflite": {
+        "ms": 847.15,
+        "seconds": 2.7
+      }
+    },
+    {
+      "key": "8-alessandro",
+      "text": "Benvenuti, che piacere avervi qui!",
+      "onnx": {
+        "ms": 1418.0,
+        "seconds": 2.65
+      },
+      "tflite": {
+        "ms": 875.8,
+        "seconds": 2.75
+      }
+    },
+    {
+      "key": "8-giorgio",
+      "text": "Benvenuti, che piacere avervi qui!",
+      "onnx": {
+        "ms": 1452.85,
+        "seconds": 2.725
+      },
+      "tflite": {
+        "ms": 881.65,
+        "seconds": 2.75
+      }
+    },
+    {
+      "key": "8-davide",
+      "text": "Benvenuti, che piacere avervi qui!",
+      "onnx": {
+        "ms": 1497.65,
+        "seconds": 2.8
+      },
+      "tflite": {
+        "ms": 908.15,
+        "seconds": 2.85
+      }
+    },
+    {
+      "key": "9-francesca",
+      "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+      "onnx": {
+        "ms": 2106.9,
+        "seconds": 4.1
+      },
+      "tflite": {
+        "ms": 1267.2,
+        "seconds": 3.95
+      }
+    },
+    {
+      "key": "9-alessandro",
+      "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+      "onnx": {
+        "ms": 2113.65,
+        "seconds": 4.1
+      },
+      "tflite": {
+        "ms": 1285.7,
+        "seconds": 4
+      }
+    },
+    {
+      "key": "9-giorgio",
+      "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+      "onnx": {
+        "ms": 2156.9,
+        "seconds": 4.15
+      },
+      "tflite": {
+        "ms": 1291.55,
+        "seconds": 4.025
+      }
+    },
+    {
+      "key": "9-davide",
+      "text": "Ha due possibilità, può scegliere ora oppure aspettare.",
+      "onnx": {
+        "ms": 2235.2,
+        "seconds": 4.275
+      },
+      "tflite": {
+        "ms": 1328.7,
+        "seconds": 4.175
+      }
+    },
+    {
+      "key": "10-francesca",
+      "text": "Il treno delle 17:45 parte dal binario tre.",
+      "onnx": {
+        "ms": 2380.9,
+        "seconds": 4.4
+      },
+      "tflite": {
+        "ms": 1405.75,
+        "seconds": 4.275
+      }
+    },
+    {
+      "key": "10-alessandro",
+      "text": "Il treno delle 17:45 parte dal binario tre.",
+      "onnx": {
+        "ms": 2353.75,
+        "seconds": 4.25
+      },
+      "tflite": {
+        "ms": 1412.6,
+        "seconds": 4.3
+      }
+    },
+    {
+      "key": "10-giorgio",
+      "text": "Il treno delle 17:45 parte dal binario tre.",
+      "onnx": {
+        "ms": 2403.15,
+        "seconds": 4.4
+      },
+      "tflite": {
+        "ms": 1426.8,
+        "seconds": 4.325
+      }
+    },
+    {
+      "key": "10-davide",
+      "text": "Il treno delle 17:45 parte dal binario tre.",
+      "onnx": {
+        "ms": 2436.85,
+        "seconds": 4.475
+      },
+      "tflite": {
+        "ms": 1458.3,
+        "seconds": 4.45
+      }
+    },
+    {
+      "key": "11-francesca",
+      "text": "Ciao!",
+      "onnx": {
+        "ms": 693.75,
+        "seconds": 1.075
+      },
+      "tflite": {
+        "ms": 372.55,
+        "seconds": 1.075
+      }
+    },
+    {
+      "key": "11-alessandro",
+      "text": "Ciao!",
+      "onnx": {
+        "ms": 716.55,
+        "seconds": 1.075
+      },
+      "tflite": {
+        "ms": 369.95,
+        "seconds": 1.075
+      }
+    },
+    {
+      "key": "11-giorgio",
+      "text": "Ciao!",
+      "onnx": {
+        "ms": 724.55,
+        "seconds": 1.1
+      },
+      "tflite": {
+        "ms": 379.0,
+        "seconds": 1.075
+      }
+    },
+    {
+      "key": "11-davide",
+      "text": "Ciao!",
+      "onnx": {
+        "ms": 720.7,
+        "seconds": 1.05
+      },
+      "tflite": {
+        "ms": 373.6,
+        "seconds": 1.05
+      }
+    }
+  ]
+}
